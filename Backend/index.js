@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 
 const app = express();
+const users = [];
 
 app.use(
   cors({
@@ -19,10 +20,21 @@ app.post("/signup", (req, res) => {
 
   console.log("===== SIGNUP ROUTE HIT =====");
 
-  console.log(req.body);
+  const { username, email, password } = req.body;
+
+  const newUser = {
+    username,
+    email,
+    password,
+  };
+
+  users.push(newUser);
+
+  console.log(users);
 
   res.json({
     message: "Signup successful",
+    users,
   });
 
 });

@@ -7,6 +7,7 @@ const Signup = () => {
   const [email, setEmail] = useState("");
 
   const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
 
  const handleSubmit = async (e) => {
 
@@ -44,7 +45,7 @@ const Signup = () => {
 
     const data = await response.json();
 
-    console.log(data);
+    setMessage(data.message);
 
   }
 
@@ -178,6 +179,11 @@ const Signup = () => {
             Signup
 
           </button>
+          {message && (
+  <p className="text-green-600 mt-3">
+    {message}
+  </p>
+)}
 
         </div>
 
