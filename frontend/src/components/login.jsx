@@ -1,156 +1,97 @@
 import { useState } from "react";
+import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL, API_ENDPOINTS } from '../config/api';
 
 const Login = () => {
-
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
-  e.preventDefault();
-
-  try {
-
-    const response = await fetch(
-
-      "http://localhost:5000/login",
-
-      {
-
+    try {
+      const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.login}`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: 'include',           // Important for cookies
+        body: JSON.stringify({ email, password }),
+      });
 
-        headers: {
+      const data = await response.json();
 
-          "Content-Type": "application/json",
-
-        },
-
-        body: JSON.stringify({
-
-          email,
-
-          password,
-
-        }),
-
+      if (response.ok) {
+        alert(" Login successful!");   // You can replace with better UI later
+        navigate('/');                    // Go to home page
+      } else {
+        setError(data.message || "Invalid email or password");
       }
-
-    );
-
-    const data = await response.json();
-
-    console.log(data);
-
-  }
-
-  catch(error) {
-
-    console.log(error);
-
-  }
-
-};
+    } catch (err) {
+      setError("Network error. Make sure backend is running.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-
-    <div className="min-h-screen flex justify-center items-center">
-
-      <form
-        onSubmit={handleSubmit}
-        className="border-2 border-gray-300 p-6 rounded-lg w-96"
-      >
-
-        <div className="bg-blue-500 text-white text-center p-2 mb-4 rounded">
-
+    <div className="min-h-screen flex justify-center items-center bg-gray-50">
+      <div className="border-2 border-gray-300 p-8 rounded-lg w-96 bg-white shadow-md">
+        <div className="bg-blue-500 text-white text-center p-3 mb-6 rounded text-xl font-semibold">
           Login
-
         </div>
 
-        <div className="flex flex-col gap-4">
+        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div>
-
-            <label htmlFor="email">
-
-              Email:
-
-            </label>
-
+            <label className="block mb-1 font-medium">Email</label>
             <input
-
               type="email"
-
-              id="email"
-
               value={email}
-
-              placeholder="Enter email"
-
-              className="w-full py-2 px-3 bg-gray-200 rounded"
-
-              onChange={(e) =>
-                setEmail(e.target.value)
-              }
-
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              className="w-full py-2 px-3 bg-gray-100 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
               required
-
             />
-
           </div>
 
           <div>
-
-            <label htmlFor="password">
-
-              Password:
-
-            </label>
-
+            <label className="block mb-1 font-medium">Password</label>
             <input
-
               type="password"
-
-              id="password"
-
               value={password}
-
-              placeholder="Enter password"
-
-              className="w-full py-2 px-3 bg-gray-200 rounded"
-
-              onChange={(e) =>
-                setPassword(e.target.value)
-              }
-
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full py-2 px-3 bg-gray-100 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
               required
-
             />
-
           </div>
-
-        </div>
-
-        <div className="flex justify-center mt-6">
 
           <button
-
             type="submit"
-
-            className="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600"
-
+            disabled={loading}
+            className="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white py-3 px-4 rounded font-semibold mt-2"
           >
-
-            Login
-
+            {loading ? "Logging in..." : "Login"}
           </button>
+        </form>
 
-        </div>
-
-      </form>
-
+        <p className="text-center mt-6 text-sm text-gray-600">
+          Don't have an account?{" "}
+          <span 
+            onClick={() => navigate('/signup')} 
+            className="text-blue-600 cursor-pointer hover:underline"
+          >
+            Sign Up
+          </span>
+        </p>
+      </div>
     </div>
-
   );
 };
 

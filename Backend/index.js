@@ -1,4 +1,4 @@
-import express from "express";
+/*import express from "express";
 import cors from "cors";
 
 const app = express();
@@ -51,4 +51,4 @@ app.post("/login", (req, res) => {
 
 app.listen(5000, () => {
   console.log("Server running on port 5000");
-});
+});*/

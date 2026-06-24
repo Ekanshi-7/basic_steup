@@ -1,196 +1,115 @@
 import { useState } from "react";
+import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL, API_ENDPOINTS } from '../config/api';
 
 const Signup = () => {
-
   const [username, setUsername] = useState("");
-
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
- const handleSubmit = async (e) => {
+  // This must be at the top level
+  const navigate = useNavigate();
 
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setMessage("");
 
-  try {
-
-    const response = await fetch(
-
-      "http://localhost:5000/signup",
-
-      {
-
+    try {
+      const response = await fetch(`${API_BASE_URL}${API_ENDPOINTS.signup}`, {
         method: "POST",
-
-        headers: {
-
-          "Content-Type": "application/json",
-
-        },
-
-        body: JSON.stringify({
-
-          username,
-
-          email,
-
-          password,
-
+        headers: { "Content-Type": "application/json" },
+        credentials: 'include',
+        body: JSON.stringify({ 
+          name: username,
+          email, 
+          password 
         }),
+      });
 
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage("Account created successfully! Redirecting...");
+        setTimeout(() => navigate('/login'), 1500);
+      } else {
+        setError(data.message || "Signup failed");
       }
-
-    );
-
-    const data = await response.json();
-
-    setMessage(data.message);
-
-  }
-
-  catch(error) {
-
-    console.log(error);
-
-  }
-
-};
+    } catch (err) {
+      setError("Network error. Is backend running?");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-
-    <div className="min-h-screen flex justify-center items-center">
-
-      <form
-        onSubmit={handleSubmit}
-        className="border-2 border-gray-300 p-6 rounded-lg"
-      >
-
-        <div className="bg-green-400 text-center p-2 mb-4 rounded">
-
-          Signup
-
+    <div className="min-h-screen flex justify-center items-center bg-gray-50">
+      <div className="border-2 border-gray-300 p-8 rounded-lg w-96 bg-white shadow-md">
+        <div className="bg-blue-500 text-white text-center p-3 mb-6 rounded text-xl font-semibold">
+          Create Account
         </div>
 
-        <div className="flex flex-col gap-4">
+        {message && <p className="text-green-600 text-center mb-4">{message}</p>}
+        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div>
-
-            <label htmlFor="username">
-
-              Username:
-
-            </label>
-
+            <label className="block mb-1 font-medium">Username</label>
             <input
-
               type="text"
-
-              id="username"
-
               value={username}
-
-              placeholder="Enter username"
-
-              className="w-full py-2 px-3 bg-gray-200"
-
-              onChange={(e) =>
-                setUsername(e.target.value)
-              }
-
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full py-2 px-3 bg-gray-100 border border-gray-300 rounded"
               required
-
             />
-
           </div>
 
           <div>
-
-            <label htmlFor="email">
-
-              Email:
-
-            </label>
-
+            <label className="block mb-1 font-medium">Email</label>
             <input
-
               type="email"
-
-              id="email"
-
               value={email}
-
-              placeholder="Enter email"
-
-              className="w-full py-2 px-3 bg-gray-200"
-
-              onChange={(e) =>
-                setEmail(e.target.value)
-              }
-
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full py-2 px-3 bg-gray-100 border border-gray-300 rounded"
               required
-
             />
-
           </div>
 
           <div>
-
-            <label htmlFor="password">
-
-              Password:
-
-            </label>
-
+            <label className="block mb-1 font-medium">Password</label>
             <input
-
               type="password"
-
-              id="password"
-
               value={password}
-
-              placeholder="Enter password"
-
-              className="w-full py-2 px-3 bg-gray-200"
-
-              onChange={(e) =>
-                setPassword(e.target.value)
-              }
-
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full py-2 px-3 bg-gray-100 border border-gray-300 rounded"
               required
-
             />
-
           </div>
-
-        </div>
-
-        <div className="flex justify-center mt-4">
 
           <button
-
             type="submit"
-
-            className="bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600"
-
+            disabled={loading}
+            className="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white py-3 px-4 rounded font-semibold"
           >
-
-            Signup
-
+            {loading ? "Creating Account..." : "Sign Up"}
           </button>
-          {message && (
-  <p className="text-green-600 mt-3">
-    {message}
-  </p>
-)}
+        </form>
 
-        </div>
-
-      </form>
-
+        <p className="text-center mt-6 text-sm text-gray-600">
+          Already have an account?{" "}
+          <span 
+            onClick={() => navigate('/login')}
+            className="text-blue-600 cursor-pointer hover:underline"
+          >
+            Login here
+          </span>
+        </p>
+      </div>
     </div>
-
   );
 };
 
