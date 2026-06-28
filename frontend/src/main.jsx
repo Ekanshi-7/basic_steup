@@ -11,9 +11,9 @@ import {
 } from "react-router-dom";
 
 import Layout from './layout/layout';
-import Login from './components/login';
-import Signup from './components/signup';
-import AuthChoice from './components/entrypage';
+import Login from './components/Login.jsx';
+import Signup from './components/Signup.jsx';
+import AuthChoice from './components/entrypage.jsx';
 
 const router = createBrowserRouter(
   createRoutesFromElements(

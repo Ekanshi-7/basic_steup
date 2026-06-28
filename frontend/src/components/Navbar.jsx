@@ -2,8 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 const Navbar = () =>
 {
-    return 
-    {
+    return (
          <div className="stick top-0 bg-amber-100">
             <nav className="bg-white border-gray-200 py-2.5">
                 <div className="flex flex-wrap justify-between items-center mx-8">
@@ -15,7 +14,7 @@ const Navbar = () =>
                 </div>
             </nav>
          </div> 
-     }
+    )
 }
 export default Navbar;
 
